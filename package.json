@@ -1,0 +1,17 @@
+{
+  "name": "echoes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Echoes: a time-loop platformer where every helper on screen is you.",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node tests/solve.js",
+    "vendor": "esbuild tools/three-entry.js --bundle --minify --format=iife --outfile=vendor/three.bundle.js"
+  },
+  "devDependencies": {
+    "@fontsource/chakra-petch": "^5.3.0",
+    "@fontsource/orbitron": "^5.3.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

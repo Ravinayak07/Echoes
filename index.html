@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#03050b">
+<!-- The game is already dark. These stop browsers and dark-mode extensions from recolouring it. -->
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<meta name="description" content="Echoes: a time-loop platformer where every helper on screen is you.">
+<!-- Link previews on social media. Once the game has a home, og:image must be changed to the full https:// address. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Echoes">
+<meta property="og:description" content="A time-loop platformer. Every helper on screen is you.">
+<meta property="og:image" content="assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Echoes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2303050b'/%3E%3Crect x='8' y='5' width='16' height='22' rx='4' fill='%237df9ff'/%3E%3Crect x='13' y='11' width='3' height='6' fill='%2303050b'/%3E%3Crect x='19' y='11' width='3' height='6' fill='%2303050b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <div id="view"></div>
+
+    <!-- in-game heads-up display -->
+    <div id="hud" hidden>
+      <div class="hud-left">
+        <div class="hud-room"><span id="hud-num"></span><span id="hud-name"></span><span id="hud-tags"></span></div>
+        <div id="hud-hint"></div>
+      </div>
+      <div class="hud-center">
+        <div id="hud-time"></div>
+        <div class="hud-bar"><i id="hud-bar-fill"></i></div>
+        <div id="hud-prompt"></div>
+      </div>
+      <div class="hud-right">
+        <div id="hud-pips"></div>
+        <div class="hud-loop"><span id="hud-loop"></span><span id="hud-goal"></span></div>
+        <div class="hud-extra"><span id="hud-keys" hidden></span><span id="hud-par" hidden></span></div>
+      </div>
+    </div>
+
+    <div id="intro" hidden><span id="intro-sector"></span><span id="intro-num"></span><span id="intro-name"></span></div>
+
+    <button id="btn-pause" class="icon" aria-label="Pause" hidden><i></i><i></i></button>
+
+    <div id="watchbar" hidden>
+      <span id="watch-text"></span>
+      <button id="watch-play" class="btn small primary">Play this room</button>
+    </div>
+
+    <section id="title" class="screen" hidden>
+      <h1 class="logo" data-t="ECHOES">ECHOES</h1>
+      <p class="tag">Every one of them is you</p>
+      <nav class="menu">
+        <button id="t-play" class="btn primary"><span id="t-play-label">Play</span></button>
+        <button id="t-daily" class="btn"><span>Daily room</span><small id="t-daily-sub"></small></button>
+        <button id="t-rooms" class="btn"><span>Rooms</span><small id="t-rooms-sub"></small></button>
+      </nav>
+      <div class="opts">
+        <button class="opt" data-opt="sfx"></button>
+        <button class="opt" data-opt="music"></button>
+        <button class="opt" data-opt="gfx"></button>
+      </div>
+    </section>
+
+    <section id="rooms" class="screen" hidden>
+      <header>
+        <button id="rooms-back" class="btn small">Back</button>
+        <h2>Rooms</h2>
+        <span id="rooms-stars"></span>
+      </header>
+      <div id="rooms-tabs"></div>
+      <p id="rooms-tag"></p>
+      <div id="rooms-grid"></div>
+    </section>
+
+    <section id="pause" class="modal" hidden>
+      <div class="card">
+        <h2>Paused</h2>
+        <nav class="menu">
+          <button id="p-resume" class="btn primary"><span>Resume</span></button>
+          <button id="p-restart" class="btn"><span>Restart room</span></button>
+          <button id="p-help" class="btn"><span>Ask a friend</span><small>Send your echoes so they can finish the room</small></button>
+          <button id="p-rooms" class="btn"><span>Rooms</span></button>
+          <button id="p-title" class="btn"><span>Title screen</span></button>
+        </nav>
+        <div class="opts inline">
+          <button class="opt" data-opt="sfx"></button>
+          <button class="opt" data-opt="music"></button>
+          <button class="opt" data-opt="gfx"></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="win" hidden>
+      <h2 id="win-title"></h2>
+      <div id="win-stars"></div>
+      <div id="win-medal"></div>
+      <div id="win-stats"></div>
+      <p id="win-note"></p>
+      <div class="row">
+        <button id="win-next" class="btn small primary"></button>
+        <button id="win-retry" class="btn small">Try for fewer</button>
+        <button id="win-share" class="btn small">Share replay</button>
+      </div>
+    </section>
+
+    <div id="toast" hidden>
+      <span id="toast-text"></span>
+      <input id="toast-link" readonly hidden aria-label="Share link">
+    </div>
+
+    <div id="rotate">Turn your phone sideways to play</div>
+  </div>
+
+  <!-- touch controls sit at the screen corners, outside the picture where the screen is wider than it -->
+  <div id="touch" hidden>
+    <div class="pad left">
+      <button class="tbtn" data-hold="TouchLeft" aria-label="Run left">◀</button>
+      <button class="tbtn" data-hold="TouchRight" aria-label="Run right">▶</button>
+    </div>
+    <div class="pad right">
+      <button class="tbtn mini" data-act="undo" aria-label="Undo">↶</button>
+      <button class="tbtn echo" data-act="echo">ECHO</button>
+      <button class="tbtn jump" data-hold="TouchJump" aria-label="Jump">▲</button>
+    </div>
+  </div>
+
+  <p class="keys">
+    <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> run</span>
+    <span><kbd>W</kbd> <kbd>↑</kbd> <kbd>Space</kbd> jump</span>
+    <span><kbd>E</kbd> end the loop and leave an echo</span>
+    <span><kbd>Z</kbd> undo</span>
+    <span><kbd>R</kbd> restart room</span>
+    <span><kbd>Esc</kbd> pause</span>
+  </p>
+</div>
+<script src="vendor/three.bundle.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render2d.js"></script>
+<script src="js/render3d.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
